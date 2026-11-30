@@ -3654,38 +3654,22 @@ function loadDisc(){ var d=lsGet('gate-discipline'); if(d){ discData.plans=d.pla
 function saveDisc(){ lsSet('gate-discipline', discData); }
 
 /* ── DAILY SCHEDULE SLOTS ──
-   Mon–Thu = WEEKDAY_SCHEDULE, Fri/Sat/Sun = WEEKEND_SCHEDULE
+   Same timings every day (WEEKEND_SCHEDULE is an alias of WEEKDAY_SCHEDULE)
    Keys starting with 'study_' form the Study (GATE) group; everything else is Daily routine. */
 var WEEKDAY_SCHEDULE = [
-  {key:'sleep',       color:'#6366f1',from:'00:00',to:'07:30',label:'Sleep'},
-  {key:'exercise',    color:'#4ade80',from:'07:30',to:'08:00',label:'Exercise'},
-  {key:'study_video', color:'#00d4ff',from:'08:00',to:'10:00',label:'Videos',short:'Videos'},
-  {key:'breakfast',   color:'#fbbf24',from:'10:00',to:'10:30',label:'Breakfast'},
-  {key:'study_notes', color:'#c084fc',from:'10:30',to:'12:00',label:'Notes',short:'Notes'},
-  {key:'chess1',      color:'#e879f9',from:'12:00',to:'13:00',label:'Travel + Chess'},
-  {key:'lunch',       color:'#fbbf24',from:'13:00',to:'14:00',label:'Lunch'},
-  {key:'study_pyq',   color:'#f472b6',from:'14:00',to:'16:00',label:'PYQ',short:'PYQ'},
-  {key:'office1',     color:'#64748b',from:'16:00',to:'18:00',label:'Office work'},
-  {key:'snacks',      color:'#fbbf24',from:'18:00',to:'19:00',label:'Snacks'},
-  {key:'office2',     color:'#64748b',from:'19:00',to:'22:00',label:'Office work'},
-  {key:'chess2',      color:'#e879f9',from:'22:00',to:'23:00',label:'Travel + Chess'},
-  {key:'study_sn',    color:'#4ade80',from:'23:00',to:'24:00',label:'SN',short:'SN'},
+  {key:'sleep',       color:'#6366f1',from:'00:00',to:'05:00',label:'Sleep'},
+  {key:'freshup',     color:'#4ade80',from:'05:00',to:'06:00',label:'Fresh up + Walking'},
+  {key:'study_notes', color:'#c084fc',from:'06:00',to:'09:00',label:'Study session 1 \u2013 Notes',short:'Notes'},
+  {key:'breakfast',   color:'#fbbf24',from:'09:00',to:'10:00',label:'Breakfast'},
+  {key:'study_pyq',   color:'#f472b6',from:'10:00',to:'12:00',label:'Study session 2 \u2013 PYQ',short:'PYQ'},
+  {key:'lunch',       color:'#fbbf24',from:'12:00',to:'13:00',label:'Lunch'},
+  {key:'office1',     color:'#64748b',from:'13:00',to:'15:00',label:'Office work'},
+  {key:'study_video', color:'#00d4ff',from:'15:00',to:'18:00',label:'Study session 3 \u2013 Videos',short:'Videos'},
+  {key:'office2',     color:'#64748b',from:'18:00',to:'22:00',label:'Office work'},
+  {key:'travel',      color:'#e879f9',from:'22:00',to:'23:00',label:'Travel'},
+  {key:'study_sn',    color:'#4ade80',from:'23:00',to:'24:00',label:'Short Notes',short:'SN'},
 ];
-var WEEKEND_SCHEDULE = [
-  {key:'sleep',       color:'#6366f1',from:'00:00',to:'07:30',label:'Sleep'},
-  {key:'exercise',    color:'#4ade80',from:'07:30',to:'08:00',label:'Exercise'},
-  {key:'study_video', color:'#00d4ff',from:'08:00',to:'10:00',label:'Videos',short:'Videos'},
-  {key:'breakfast',   color:'#fbbf24',from:'10:00',to:'10:30',label:'Breakfast'},
-  {key:'study_notes', color:'#c084fc',from:'10:30',to:'12:00',label:'Notes',short:'Notes'},
-  {key:'chess1',      color:'#e879f9',from:'12:00',to:'13:00',label:'Travel + Chess'},
-  {key:'lunch',       color:'#fbbf24',from:'13:00',to:'14:00',label:'Lunch'},
-  {key:'study_pyq',   color:'#f472b6',from:'14:00',to:'16:00',label:'PYQ',short:'PYQ'},
-  {key:'office1',     color:'#64748b',from:'16:00',to:'18:00',label:'Office work'},
-  {key:'office2',     color:'#64748b',from:'18:00',to:'20:00',label:'Office work'},
-  {key:'dinner',      color:'#fbbf24',from:'20:00',to:'21:00',label:'Dinner'},
-  {key:'office3',     color:'#64748b',from:'21:00',to:'22:00',label:'Office work'},
-  {key:'study_sn',    color:'#4ade80',from:'22:00',to:'24:00',label:'SN',short:'SN'},
-];
+var WEEKEND_SCHEDULE = WEEKDAY_SCHEDULE; /* same timings every day (Mon\u2013Sun) */
 function isFriSatSun(dateStr){
   var dow=new Date(dateStr+'T00:00:00').getDay();return dow===5||dow===6||dow===0;
 }
