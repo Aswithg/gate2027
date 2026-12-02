@@ -656,7 +656,7 @@ const SEED_SUBJECTS=[
   {id:8, name:'POWER ELECTRONICS', faculty:'Ankit Goyal', start:'2027-06-18', end:'2027-07-21', days:34, videos:68, targetHrs:102, status:'Not Started', confidence:0, remarks:'2028 attempt', phase:2028},
   {id:9, name:'DIGITAL ELECTRONICS', faculty:'Sujay', start:'2027-09-23', end:'2027-10-08', days:16, videos:16, targetHrs:32, status:'Not Started', confidence:0, remarks:'2028 attempt', phase:2028},
   {id:10, name:'ANALOG ELECTRONICS', faculty:'Ankit Goyal', start:'2027-07-22', end:'2027-09-22', days:63, videos:61, targetHrs:110, status:'Not Started', confidence:0, remarks:'2028 attempt', phase:2028},
-  {id:11, name:'MATHEMATICS', faculty:'Himanshu Agarwal', start:'2026-12-01', end:'2026-12-31', days:31, videos:38, targetHrs:76, status:'Not Started', confidence:0, remarks:'38 Maths videos × 2h = 76h · Maths only (no Aptitude) · 1 video daily, 2 on Sat & Sun, 1–31 Dec', phase:2027},
+  {id:11, name:'MATHEMATICS', faculty:'Himanshu Agarwal', start:'2026-12-01', end:'2026-12-31', days:31, videos:63, targetHrs:178, status:'Not Started', confidence:0, remarks:'63 Maths videos ≈ 178h (avg ~2.8h per video, estimated from the earlier 61 videos ≈ 172h) · Maths only (no Aptitude) · ~2 videos daily, 1–31 Dec', phase:2027},
 ];
 
 const SUBJECT_LINKS={
@@ -670,7 +670,7 @@ const SUBJECT_LINKS={
   8:{yt:'https://www.youtube.com/playlist?list=PLs5_Rtf2P2r5KREX_ijxw2Sz-ISNhAgH4'},
   9:{yt:'https://www.youtube.com/playlist?list=PLgzsL8klq6DKnltogpZsroj0yG-MlFLNL'},
   10:{yt:'https://www.youtube.com/playlist?list=PLs5_Rtf2P2r5MplAOADz3fTWIyBZTkGbB'},
-  11:{pf_m:'https://prepfusion.in/new-courses/98/content?activeTab=Content',pf_a:'https://prepfusion.in/new-courses/96/content?activeTab=Content',yt_a:'https://youtube.com/playlist?list=PLvTTv60o7qj9YJU93vxkf570EQOfPnhwP&si=2ltNC12xO52d-cF0',yt_m:'https://youtube.com/playlist?list=PLvTTv60o7qj_tdY9zH7YceES7jfXiZkAz&si=8LiEdchbXHuTE2U1'},
+  11:{pf_m:'https://prepfusion.in/new-courses/98/content?activeTab=Content',pf_a:'https://prepfusion.in/new-courses/96/content?activeTab=Content',yt_a:'https://youtube.com/playlist?list=PLvTTv60o7qj9YJU93vxkf570EQOfPnhwP&si=2ltNC12xO52d-cF0',yt_m:'https://youtube.com/playlist?list=PLgF7lRh8Xb_UmswOfvBO371uK1Sa7ZF5I&si=BHqmg0tOQvTdcNY5'},
 };
 
 const SUBJECT_DISPLAY_ORDER=[1,2,3,4,5,11,6,7,8,10,9];
@@ -2476,6 +2476,15 @@ function runMigration(){
       }
       lsSet('gate-v26-dec1','1');
     }
+    /* 30 Nov 2026: new Maths playlist (63 videos, avg ~2.8h/video => ~178h). Runs once (flag). */
+    if(!lsGet('gate-v27-maths63')){
+      var _s8=lsGet('gate-subjects');
+      if(_s8&&_s8.length){
+        _s8.forEach(function(s){if(s.id===11){s.videos=63;s.targetHrs=178;s.remarks='63 Maths videos ≈ 178h (avg ~2.8h per video, estimated from the earlier 61 videos ≈ 172h) · Maths only (no Aptitude) · ~2 videos daily, 1–31 Dec';}});
+        lsSet('gate-subjects',_s8);
+      }
+      lsSet('gate-v27-maths63','1');
+    }
     var _rp5=lsGet('gate-rev1-pages')||{};
     if(_rp5['1']){var _t5=0;Object.keys(_rp5['1']).forEach(function(k){_t5+=(+_rp5['1'][k]||0);});if(_t5===402){delete _rp5['1'];lsSet('gate-rev1-pages',_rp5);}}
     var _sp5=lsGet('gate-sn-pages')||{};
@@ -3134,12 +3143,11 @@ function renderSubjectStrip(selSubId){
     <div class="sub-strip-item"><div class="sub-strip-label">Hrs %</div><div class="sub-strip-val">${hPct}%</div></div>
     <div class="sub-strip-item"><div class="sub-strip-label">Vids %</div><div class="sub-strip-val">${vPct}%</div></div>`;
 }
-/* Maths-only video plan: 38 videos, 1 per day from 1 Dec 2026, 2 on Sat & Sun, capped so the total stays 38 */
+/* Maths-only video plan: 63 videos from 1 Dec 2026, 2 per day, remainder on the last day (31 Dec) */
 function mathsVidsPlan(date){
-  var done=0,d='2026-12-01';
-  for(var i=0;i<31&&done<38;i++){
-    var dw=new Date(d+'T00:00:00').getDay();
-    var n=Math.min((dw===0||dw===6)?2:1,38-done);
+  var done=0,d='2026-12-01',total=63;
+  for(var i=0;i<31&&done<total;i++){
+    var n=(i===30)?(total-done):Math.min(2,total-done);
     if(d===date)return n;
     done+=n;d=addDays(d,1);
   }
@@ -3156,7 +3164,7 @@ function renderTargetGrid(selSubId){
       const dLeft=Math.max(1,diffDays(entryDate,sub.end)+1);
       const hLeft=Math.max(0,sub.targetHrs-parseFloat(getActualHrs(sub)));hTgt=Math.max(1,Math.ceil(hLeft/dLeft*10)/10);
       const vLeft=Math.max(0,sub.videos-getActualVids(sub));vTgt=Math.max(1,Math.ceil(vLeft/dLeft));
-      if(sub.id===11){vTgt=mathsVidsPlan(entryDate);if(vTgt<1)vTgt=1;} /* Maths only: 1 video/day, 2 on Sat & Sun, 38 videos 1-31 Dec */
+      if(sub.id===11){vTgt=mathsVidsPlan(entryDate);if(vTgt<1)vTgt=1;} /* Maths only: ~2 videos/day, 63 videos 1-31 Dec */
     }
     const vDelta=vDone-vTgt,hDelta=hToday-hTgt;
     function dH(d){if(d>0.05)return`<span class="stepper-delta delta-plus">+${d.toFixed(1)}</span>`;if(d<-0.05)return`<span class="stepper-delta delta-minus">${d.toFixed(1)}</span>`;return`<span class="stepper-delta delta-zero">On target</span>`;}
@@ -3580,7 +3588,7 @@ function renderDashboard(){
     var asDl=Math.max(1,diffDays(TODAY,activeSub.end)+1);
     var asHTgt=Math.max(1,Math.ceil(Math.max(0,activeSub.targetHrs-hDone)/asDl*10)/10);
     var asVTgt=Math.max(1,Math.ceil(Math.max(0,activeSub.videos-vDone)/asDl));
-    if(activeSub.id===11){asVTgt=mathsVidsPlan(TODAY);asHTgt=asVTgt*2;} /* same Maths-only plan as the Study tab: 0 before 1 Dec, 1/day, 2 on Sat & Sun; 2h per video */
+    if(activeSub.id===11){asVTgt=mathsVidsPlan(TODAY);asHTgt=Math.round(asVTgt*activeSub.targetHrs/activeSub.videos*10)/10;} /* same Maths-only plan as the Study tab: 0 before 1 Dec; hours = videos x average video length */
 
     activeSubCard=dbThreeCards(
       activeSub,hDone,vDone,hPct,vPct,dLeft,subCol,
